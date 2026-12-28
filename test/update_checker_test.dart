@@ -49,6 +49,30 @@ void main() {
     );
   });
 
+  group('Microsoft Store', () {
+    UpdateChecker store(String body) => UpdateChecker.store(
+      currentVersion: '0.5.1',
+      client: MockClient((_) async => http.Response(body, 200)),
+    );
+    String pkg(String v) =>
+        '{"PackageFullName":"GuilhermeChiang.TecladoTaiwans_${v}_x64__abc"}';
+
+    test('pega a maior versão publicada e abre a Store', () async {
+      final r = await store('[${pkg('0.5.1.0')},${pkg('0.6.0.0')}]').check();
+      expect((r as UpdateAvailable).version, '0.6.0');
+      expect(r.url, storeUrl);
+    });
+
+    test('Store igual ou mais antiga não avisa', () async {
+      expect(await store(pkg('0.5.1.0')).check(), isA<UpToDate>());
+      expect(await store(pkg('0.5.0.0')).check(), isA<UpToDate>());
+    });
+
+    test('resposta sem pacote', () async {
+      expect(await store('{}').check(), isA<UpdateCheckFailed>());
+    });
+  });
+
   test('erro de rede ou resposta inválida', () async {
     expect(await checker(500, 'oops').check(), isA<UpdateCheckFailed>());
     expect(await checker(200, 'not json').check(), isA<UpdateCheckFailed>());

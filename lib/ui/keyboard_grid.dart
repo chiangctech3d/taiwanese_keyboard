@@ -515,14 +515,36 @@ class _LetterKey extends StatelessWidget {
       tooltip: [text, ?hint, _codes].join(' · '),
       onTap: onTap,
       child: Builder(
-        builder: (context) => Text(
-          text,
-          style: TextStyle(
-            fontSize: 16,
-            height: 1,
-            color: _KeyColors.of(context).color,
-          ),
-        ),
+        builder: (context) {
+          final color = _KeyColors.of(context).color;
+          // O ponto do o͘ (U+0358) é desenhado aqui, maior que o da fonte e
+          // sempre no mesmo lugar: na fonte ele é miúdo e varia de PC para PC.
+          final base = text.replaceAll('\u0358', '');
+          final letter = Text(
+            base,
+            style: TextStyle(fontSize: 16, height: 1, color: color),
+          );
+          if (base == text) return letter;
+          return Stack(
+            clipBehavior: Clip.none,
+            children: [
+              letter,
+              Positioned(
+                right: -6,
+                // Na altura do topo da letra: minúscula ou maiúscula.
+                top: base == base.toLowerCase() ? 4 : 1,
+                child: Container(
+                  width: 4,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: color,
+                    shape: BoxShape.circle,
+                  ),
+                ),
+              ),
+            ],
+          );
+        },
       ),
     );
   }

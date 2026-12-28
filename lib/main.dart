@@ -48,11 +48,11 @@ Future<void> main() async {
       onOpenSettings: Platform.isMacOS ? openAccessibilitySettings : null,
       zoom: zoom,
       windowSizer: windowSizer,
-      // No Windows o app vem da Microsoft Store, que já atualiza sozinha; o
-      // Release do GitHub só traz o .dmg do Mac.
+      // No Windows o app vem da Microsoft Store; o Release do GitHub só traz
+      // o .dmg do Mac.
       checkForUpdates: Platform.isMacOS
           ? UpdateChecker(currentVersion: info.version).check
-          : null,
+          : UpdateChecker.store(currentVersion: info.version).check,
       openUrl: (url) => launchUrl(Uri.parse(url)),
     ),
   );

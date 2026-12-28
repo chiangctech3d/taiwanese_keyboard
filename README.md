@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/chiangctech3d/taiwanese_keyboard/releases/latest"><b>⬇ Baixar para Mac</b></a> · Windows: Microsoft Store (em breve)
+  <a href="https://github.com/chiangctech3d/taiwanese_keyboard/releases/latest"><b>⬇ Baixar para Mac</b></a> · <a href="https://apps.microsoft.com/detail/9N82CD435GDR"><b>Windows: Microsoft Store</b></a>
 </p>
 
 <p align="center">
@@ -58,12 +58,13 @@ for. Não precisa copiar e colar, e o cursor continua no seu texto.
 - **⌫** apaga no programa em que você escreve; segurado, repete.
 - Ao abrir, o app avisa se há versão nova.
 - **ⁿ** (nasal) nunca leva acento.
+- **O acento do tom 8 ou o ponto do o͘ saiu fora do lugar?** O caractere está certo; quem desenha é a fonte do seu texto. Troque a fonte para **Calibri** (já vem no Windows), que mostra todos certo. Verdana, Georgia e Courier New não mostram.
 
 ## Instalar
 
 ### Windows
 
-Pela **Microsoft Store** (em breve): procure por *Teclado Taiwanês* e clique
+Pela [**Microsoft Store**](https://apps.microsoft.com/detail/9N82CD435GDR): clique
 em Instalar. É a forma mais simples e a única que o Windows 11 não bloqueia.
 
 > Programas abertos **como administrador** não aceitam a digitação de
@@ -90,8 +91,8 @@ Na página [**Releases**](https://github.com/chiangctech3d/taiwanese_keyboard/re
 O app **não coleta nem envia nenhum dado seu**. Ele só digita os caracteres
 em que você clica.
 
-A única conexão com a internet é para ver se há versão nova: ao abrir, ele pergunta ao GitHub
-(`api.github.com`) qual é a última versão publicada.
+A única conexão com a internet é para ver se há versão nova: ao abrir, ele pergunta à Microsoft Store
+(no Windows) ou ao GitHub (no Mac) qual é a última versão publicada.
 
 ## Encontrou um problema? Tem uma ideia?
 
