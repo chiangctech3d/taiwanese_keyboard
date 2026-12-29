@@ -1,13 +1,48 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:teclado_taiwanes/data/poj_chars.dart';
+import 'package:teclado_taiwanes/data/poj_fonts.dart';
 
 void main() {
-  test('8 linhas x 6 tons', () {
-    expect(toneHeaders.length, 6);
+  test('8 linhas x 6 tons e o til', () {
+    expect(toneHeaders.length, 7);
+    expect(toneMarks.length, 7);
     expect(pojRows.length, 8);
     for (final r in pojRows) {
-      expect(r.length, 6);
+      expect(r.length, 7);
     }
+    expect(pojRows[0][6].lower, 'ã');
+    expect(pojRows[7][6].upper, 'Ñ');
+  });
+
+  group('fonte antiga (Taiwanese Serif)', () {
+    final legacy = pojFonts.firstWhere((f) => f.name == 'Taiwanese Serif');
+
+    test('troca pelo código que a fonte desenha', () {
+      expect(legacy.encode('a̍'), 'ã');
+      expect(legacy.encode('o͘'), '¬');
+      expect(legacy.encode('O̍͘'), '«');
+      expect(legacy.encode('m̄'), '˜');
+      expect(legacy.encode('ᴺ'), 'ⁿ');
+    });
+
+    test('o que a fonte já aceita em Unicode não muda', () {
+      for (final t in ['a', 'á', 'ā', 'ḿ', 'ǹ', 'ⁿ']) {
+        expect(legacy.encode(t), t);
+      }
+    });
+
+    test('todo tom 2 a 8 de toda letra sai num código só', () {
+      for (final row in pojRows) {
+        for (final key in row.take(5)) {
+          expect(legacy.encode(key.lower).runes.length, 1, reason: key.lower);
+          expect(legacy.encode(key.upper).runes.length, 1, reason: key.upper);
+        }
+      }
+    });
+
+    test('fonte Unicode não troca nada', () {
+      expect(pojFonts.first.encode('o̍͘'), 'o̍͘');
+    });
   });
 
   test('valores exatos', () {

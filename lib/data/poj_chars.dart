@@ -13,10 +13,20 @@ class PojKey {
   String of({required bool upperCase}) => upperCase ? upper : lower;
 }
 
-/// Cabeçalho das colunas: número do tom e sua marca.
-const List<String> toneHeaders = ['2 ´', '3 `', '5 ^', '7 ¯', '8 ̍', '9 ˇ'];
+/// Cabeçalho das colunas: número do tom e sua marca. A última é o til, que
+/// não é tom do POJ (não tem número).
+const List<String> toneHeaders = [
+  '2 ´',
+  '3 `',
+  '5 ^',
+  '7 ¯',
+  '8 ̍',
+  '9 ˇ',
+  '~ ˜',
+];
 
-/// 8 linhas (a, e, i, o, o͘, u, m, n) × 6 tons, na ordem de [toneHeaders].
+/// 8 linhas (a, e, i, o, o͘, u, m, n) × 6 tons e o til, na ordem de
+/// [toneHeaders].
 const List<List<PojKey>> pojRows = [
   [
     PojKey('á', 'Á'),
@@ -25,6 +35,7 @@ const List<List<PojKey>> pojRows = [
     PojKey('ā', 'Ā'),
     PojKey('a̍', 'A̍'),
     PojKey('ǎ', 'Ǎ'),
+    PojKey('ã', 'Ã'),
   ],
   [
     PojKey('é', 'É'),
@@ -33,6 +44,7 @@ const List<List<PojKey>> pojRows = [
     PojKey('ē', 'Ē'),
     PojKey('e̍', 'E̍'),
     PojKey('ě', 'Ě'),
+    PojKey('ẽ', 'Ẽ'),
   ],
   [
     PojKey('í', 'Í'),
@@ -41,6 +53,7 @@ const List<List<PojKey>> pojRows = [
     PojKey('ī', 'Ī'),
     PojKey('i̍', 'I̍'),
     PojKey('ǐ', 'Ǐ'),
+    PojKey('ĩ', 'Ĩ'),
   ],
   [
     PojKey('ó', 'Ó'),
@@ -49,6 +62,7 @@ const List<List<PojKey>> pojRows = [
     PojKey('ō', 'Ō'),
     PojKey('o̍', 'O̍'),
     PojKey('ǒ', 'Ǒ'),
+    PojKey('õ', 'Õ'),
   ],
   [
     PojKey('ó͘', 'Ó͘'),
@@ -57,6 +71,7 @@ const List<List<PojKey>> pojRows = [
     PojKey('ō͘', 'Ō͘'),
     PojKey('o̍͘', 'O̍͘'),
     PojKey('ǒ͘', 'Ǒ͘'),
+    PojKey('õ͘', 'Õ͘'),
   ],
   [
     PojKey('ú', 'Ú'),
@@ -65,6 +80,7 @@ const List<List<PojKey>> pojRows = [
     PojKey('ū', 'Ū'),
     PojKey('u̍', 'U̍'),
     PojKey('ǔ', 'Ǔ'),
+    PojKey('ũ', 'Ũ'),
   ],
   [
     PojKey('ḿ', 'Ḿ'),
@@ -73,6 +89,7 @@ const List<List<PojKey>> pojRows = [
     PojKey('m̄', 'M̄'),
     PojKey('m̍', 'M̍'),
     PojKey('m̌', 'M̌'),
+    PojKey('m̃', 'M̃'),
   ],
   [
     PojKey('ń', 'Ń'),
@@ -81,6 +98,7 @@ const List<List<PojKey>> pojRows = [
     PojKey('n̄', 'N̄'),
     PojKey('n̍', 'N̍'),
     PojKey('ň', 'Ň'),
+    PojKey('ñ', 'Ñ'),
   ],
 ];
 
@@ -102,7 +120,7 @@ const PojKey ohNoTone = PojKey('o͘', 'O͘');
 /// Marca de cada tom, na forma isolada (sem letra), na ordem de
 /// [toneHeaders]. Tom 5 = circunflexo (U+02C6), tom 9 = caron (U+02C7,
 /// o V), tom 8 = linha vertical (U+02C8).
-const List<String> toneMarks = ['´', '`', 'ˆ', '¯', 'ˈ', 'ˇ'];
+const List<String> toneMarks = ['´', '`', 'ˆ', '¯', 'ˈ', 'ˇ', '˜'];
 
 /// Nasalização.
 const PojKey nasal = PojKey('ⁿ', 'ᴺ');

@@ -6,6 +6,7 @@ import '../typing/typer.dart';
 import '../update/update_checker.dart';
 import '../window/window_sizer.dart';
 import 'keyboard_grid.dart';
+import 'font_choice.dart';
 import 'zoom.dart';
 
 class TecladoApp extends StatefulWidget {
@@ -16,6 +17,7 @@ class TecladoApp extends StatefulWidget {
     required this.isMac,
     this.onOpenSettings,
     this.zoom,
+    this.font,
     this.windowSizer,
     this.checkForUpdates,
     this.openUrl,
@@ -30,6 +32,9 @@ class TecladoApp extends StatefulWidget {
 
   /// Tamanho do teclado (A− / A+); a janela acompanha via [windowSizer].
   final ZoomController? zoom;
+
+  /// Fonte do texto (linha do topo); o que se digita segue ela.
+  final FontController? font;
   final WindowSizer? windowSizer;
 
   /// Consulta de atualização ao abrir e abertura da página de download. Sem
@@ -73,6 +78,7 @@ class _TecladoAppState extends State<TecladoApp> {
         isMac: widget.isMac,
         onOpenSettings: widget.onOpenSettings,
         zoom: widget.zoom,
+        font: widget.font,
         checkForUpdates: widget.checkForUpdates,
         openUrl: widget.openUrl,
       ),
@@ -87,6 +93,7 @@ class _Home extends StatefulWidget {
     required this.isMac,
     required this.onOpenSettings,
     required this.zoom,
+    required this.font,
     required this.checkForUpdates,
     required this.openUrl,
   });
@@ -96,6 +103,7 @@ class _Home extends StatefulWidget {
   final bool isMac;
   final Future<void> Function()? onOpenSettings;
   final ZoomController? zoom;
+  final FontController? font;
   final Future<UpdateResult> Function()? checkForUpdates;
   final Future<void> Function(String url)? openUrl;
 
@@ -137,9 +145,7 @@ class _HomeState extends State<_Home> {
       ..hideCurrentSnackBar()
       ..showSnackBar(
         SnackBar(
-          content: Text(
-            'Copiado — cole com ${widget.isMac ? '⌘V' : 'Ctrl+V'}',
-          ),
+          content: Text('Copiado — cole com ${widget.isMac ? '⌘V' : 'Ctrl+V'}'),
           duration: const Duration(seconds: 3),
           action: widget.isMac && widget.onOpenSettings != null
               ? SnackBarAction(
@@ -164,6 +170,7 @@ class _HomeState extends State<_Home> {
               keyboardState: widget.keyboardState,
               onFallback: _fallback,
               zoom: widget.zoom,
+              font: widget.font,
             ),
           ),
         ),

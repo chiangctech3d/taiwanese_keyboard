@@ -58,6 +58,8 @@ for. Não precisa copiar e colar, e o cursor continua no seu texto.
 - **⌫** apaga no programa em que você escreve; segurado, repete.
 - Ao abrir, o app avisa se há versão nova.
 - **ⁿ** (nasal) nunca leva acento.
+- **~ (til):** a última tecla da linha de acentos. Não é tom do POJ; serve para ã, õ, ñ.
+- **Fonte do texto:** no topo do teclado, escolha com **‹ ›** a fonte que você usa no documento. Nas fontes comuns o teclado digita Unicode. Nas antigas **Taiwanese Serif** e **Taiwanese Fixed** ele digita os códigos próprios delas (por isso o texto só aparece certo nessa fonte); elas não têm o tom 9 nem o til. A escolha fica salva.
 - **O acento do tom 8 ou o ponto do o͘ saiu fora do lugar?** O caractere está certo; quem desenha é a fonte do seu texto. Troque a fonte para **Calibri** (já vem no Windows), que mostra todos certo. Verdana, Georgia e Courier New não mostram.
 
 ## Instalar

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:teclado_taiwanes/ui/font_choice.dart';
 import 'package:teclado_taiwanes/ui/keyboard_grid.dart';
 
 import 'fakes/fakes.dart';
@@ -9,7 +11,11 @@ void main() {
   late FakeKeyboardState keys;
   late List<String> fallback;
 
-  Future<void> pumpGrid(WidgetTester tester, {bool typeResult = true}) async {
+  Future<void> pumpGrid(
+    WidgetTester tester, {
+    bool typeResult = true,
+    FontController? font,
+  }) async {
     typer = FakeTyper(result: typeResult);
     keys = FakeKeyboardState();
     fallback = [];
@@ -20,6 +26,7 @@ void main() {
             typer: typer,
             keyboardState: keys,
             onFallback: fallback.add,
+            font: font,
           ),
         ),
       ),
@@ -191,9 +198,59 @@ void main() {
     expect(typer.backspaces, greaterThanOrEqualTo(3));
   });
 
-  testWidgets('seis acentos e uma linha de letras com o ⁿ', (tester) async {
+  testWidgets('til digita a letra com til', (tester) async {
     await pumpGrid(tester);
-    for (var c = 0; c < 6; c++) {
+    await tap(tester, 'tone-6');
+    await tap(tester, 'letter-0');
+    await tap(tester, 'tone-6');
+    await tap(tester, 'letter-7');
+    expect(typer.typed, ['ã', 'ñ']);
+  });
+
+  group('fonte do texto', () {
+    Future<FontController> fontAt(String name) async {
+      SharedPreferences.setMockInitialValues({'font': name});
+      return FontController.load();
+    }
+
+    testWidgets('setas trocam a fonte e a escolha fica salva', (tester) async {
+      final font = await fontAt('Calibri');
+      await pumpGrid(tester, font: font);
+      expect(find.text('Calibri'), findsOneWidget);
+      await tap(tester, 'font-prev');
+      expect(find.text('Taiwanese Fixed'), findsOneWidget);
+      expect((await FontController.load()).value.name, 'Taiwanese Fixed');
+      await tap(tester, 'font-next');
+      expect(find.text('Calibri'), findsOneWidget);
+    });
+
+    testWidgets('fonte antiga digita o código dela', (tester) async {
+      await pumpGrid(tester, font: await fontAt('Taiwanese Serif'));
+      await tap(tester, 'tone-4');
+      await tap(tester, 'letter-0');
+      await tap(tester, 'letter-4');
+      await tap(tester, 'tone-0');
+      await tap(tester, 'letter-0');
+      expect(typer.typed, ['ã', '¬', 'á']);
+    });
+
+    testWidgets('fonte antiga desativa o tom 9 e o til', (tester) async {
+      final font = await fontAt('Calibri');
+      await pumpGrid(tester, font: font);
+      await tap(tester, 'tone-5');
+      await font.step(-1); // Taiwanese Fixed
+      await tester.pump();
+      // O tom 9 estava armado: solta, e não arma de novo.
+      await tap(tester, 'tone-5');
+      await tap(tester, 'tone-6');
+      await tap(tester, 'letter-0');
+      expect(typer.typed, ['a']);
+    });
+  });
+
+  testWidgets('sete acentos e uma linha de letras com o ⁿ', (tester) async {
+    await pumpGrid(tester);
+    for (var c = 0; c < 7; c++) {
       expect(find.byKey(Key('tone-$c')), findsOneWidget);
     }
     expect(find.byKey(const Key('nasal')), findsOneWidget);

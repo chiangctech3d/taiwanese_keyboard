@@ -12,6 +12,7 @@ import 'typing/macos_typer.dart';
 import 'typing/typer.dart';
 import 'typing/windows_typer.dart';
 import 'ui/app.dart';
+import 'ui/font_choice.dart';
 import 'ui/zoom.dart';
 import 'update/update_checker.dart';
 import 'window/macos_window_sizer.dart';
@@ -37,6 +38,7 @@ Future<void> main() async {
 
   // Aplica o tamanho salvo na última execução.
   final zoom = await ZoomController.load();
+  final font = await FontController.load();
   final info = await PackageInfo.fromPlatform();
   await windowSizer.setContentSize(zoom.contentSize);
 
@@ -47,6 +49,7 @@ Future<void> main() async {
       isMac: Platform.isMacOS,
       onOpenSettings: Platform.isMacOS ? openAccessibilitySettings : null,
       zoom: zoom,
+      font: font,
       windowSizer: windowSizer,
       // No Windows o app vem da Microsoft Store; o Release do GitHub só traz
       // o .dmg do Mac.

@@ -3,9 +3,9 @@ import 'package:flutter/painting.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// Tamanho do teclado em 100%: 9 teclas de 48 px com 4 px entre elas, mais 12 px
-/// de respiro nos lados; 3 linhas de 44 px com 4 px entre elas, mais 8 px em
-/// cima e embaixo.
-const Size baseContentSize = Size(488, 156);
+/// de respiro nos lados; a linha da fonte (28 px) e 3 linhas de 44 px com 4 px
+/// entre elas, mais 8 px em cima e embaixo.
+const Size baseContentSize = Size(488, 188);
 
 /// Passos de A− / A+.
 const List<double> zoomSteps = [0.8, 1.0, 1.25, 1.5, 1.75, 2.0];

@@ -3,8 +3,10 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../data/poj_chars.dart';
+import '../data/poj_fonts.dart';
 import '../keyboard_state/keyboard_state.dart';
 import '../typing/typer.dart';
+import 'font_choice.dart';
 import 'zoom.dart';
 
 /// Estado do ⇧ da tela: um toque arma para uma letra; dois toques seguidos
@@ -23,6 +25,7 @@ class KeyboardGrid extends StatefulWidget {
     required this.keyboardState,
     required this.onFallback,
     this.zoom,
+    this.font,
     this.pollInterval = const Duration(milliseconds: 30),
   });
 
@@ -34,6 +37,9 @@ class KeyboardGrid extends StatefulWidget {
 
   /// Se presente, mostra A− / A+ na linha de baixo, entre ⇧ e ⌫.
   final ZoomController? zoom;
+
+  /// Se presente, mostra no topo a fonte do texto; o que se digita segue ela.
+  final FontController? font;
   final Duration pollInterval;
 
   @override
@@ -61,10 +67,27 @@ class _KeyboardGridState extends State<KeyboardGrid> {
       final upper = _readPhysical();
       if (upper != _physicalUpper) setState(() => _physicalUpper = upper);
     });
+    widget.font?.addListener(_onFontChanged);
   }
+
+  PojFont get _font => widget.font?.value ?? pojFonts.first;
+
+  /// As fontes antigas não têm o tom 9 nem o til.
+  bool _toneEnabled(int column) => !(_font.legacy && column >= 5);
+
+  void _onFontChanged() => setState(() {
+    if (_tone != null && !_toneEnabled(_tone!)) _tone = null;
+  });
+
+  /// "tom 5", ou "til" (que não é tom).
+  String _toneName(int column) =>
+      column == toneMarks.length - 1 ? 'til' : 'tom ${_toneNumber(column)}';
+
+  String _toneNumber(int column) => toneHeaders[column].split(' ').first;
 
   @override
   void dispose() {
+    widget.font?.removeListener(_onFontChanged);
     _poll?.cancel();
     _repeat?.cancel();
     super.dispose();
@@ -96,7 +119,9 @@ class _KeyboardGridState extends State<KeyboardGrid> {
 
   Future<void> _send(PojKey key) async {
     // Lê o teclado físico agora: o valor do polling pode ter até 30 ms.
-    final text = key.of(upperCase: _readPhysical() || _shift != ShiftState.off);
+    final text = _font.encode(
+      key.of(upperCase: _readPhysical() || _shift != ShiftState.off),
+    );
     setState(() {
       _tone = null;
       if (_shift == ShiftState.armed) _shift = ShiftState.off;
@@ -130,18 +155,25 @@ class _KeyboardGridState extends State<KeyboardGrid> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
+            if (widget.font case final font?) ...[
+              _FontRow(font: font),
+              const SizedBox(height: _gap),
+            ],
             _row([
               for (var c = 0; c < toneMarks.length; c++)
                 _Key(
                   key: Key('tone-$c'),
                   width: _keyWidth,
-                  tooltip: 'Tom ${toneHeaders[c].split(' ').first}',
+                  tooltip: _toneEnabled(c)
+                      ? _toneName(c)
+                            .replaceRange(0, 1, _toneName(c)[0].toUpperCase())
+                      : 'A fonte ${_font.name} não tem o ${_toneName(c)}',
                   armed: _tone == c,
-                  onTap: () => _onToneTap(c),
+                  onTap: _toneEnabled(c) ? () => _onToneTap(c) : null,
                   child: _ToneGlyph(
                     mark: toneMarks[c],
-                    number: toneHeaders[c].split(' ').first,
-                    armed: _tone == c,
+                    // O til não é tom: sem número.
+                    number: c == toneMarks.length - 1 ? '' : _toneNumber(c),
                   ),
                 ),
             ]),
@@ -151,9 +183,7 @@ class _KeyboardGridState extends State<KeyboardGrid> {
                 _LetterKey(
                   key: Key('letter-$r'),
                   text: _letterKey(r).of(upperCase: _upper),
-                  hint: _tone == null
-                      ? null
-                      : 'tom ${toneHeaders[_tone!].split(' ').first}',
+                  hint: _tone == null ? null : _toneName(_tone!),
                   onTap: () => _send(_letterKey(r)),
                 ),
               _LetterKey(
@@ -166,8 +196,7 @@ class _KeyboardGridState extends State<KeyboardGrid> {
             ]),
             const SizedBox(height: _gap),
             SizedBox(
-              width: _keyWidth * (baseLetters.length + 1) +
-                  _gap * baseLetters.length,
+              width: _rowWidth,
               child: Row(
                 children: [
                   _Key(
@@ -230,14 +259,14 @@ class _KeyboardGridState extends State<KeyboardGrid> {
   }
 
   Widget _row(List<Widget> keys) => Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          for (var i = 0; i < keys.length; i++) ...[
-            if (i > 0) const SizedBox(width: _gap),
-            keys[i],
-          ],
-        ],
-      );
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      for (var i = 0; i < keys.length; i++) ...[
+        if (i > 0) const SizedBox(width: _gap),
+        keys[i],
+      ],
+    ],
+  );
 }
 
 const double _keyWidth = 48;
@@ -246,6 +275,10 @@ const double _keyHeight = 44;
 const double _gap = 4;
 const double _padX = 12;
 const double _padY = 8;
+const double _fontRowHeight = 28;
+
+/// Largura da linha de letras: 9 teclas e os vãos entre elas.
+const double _rowWidth = _keyWidth * 9 + _gap * 8;
 final _radius = BorderRadius.circular(4);
 
 /// Tecla de 44 px: folha com linha forte; armada, tinta (sem ponto); travada,
@@ -290,20 +323,20 @@ class _KeyState extends State<_Key> {
             scheme.surfaceContainerHigh,
           )
         : armed
-            ? scheme.onSurface
-            : scheme.surface;
+        ? scheme.onSurface
+        : scheme.surface;
     final Color fg = !enabled
         ? scheme.onSurface.withValues(alpha: 0.30)
         : armed
-            ? scheme.surface
-            : scheme.onSurface;
+        ? scheme.surface
+        : scheme.onSurface;
     final Color border = !enabled
         ? Colors.transparent
         : armed
-            ? scheme.onSurface
-            : _hover
-                ? scheme.onSurfaceVariant
-                : scheme.outline;
+        ? scheme.onSurface
+        : _hover
+        ? scheme.onSurfaceVariant
+        : scheme.outline;
     Widget key = MouseRegion(
       onEnter: (_) => setState(() => _hover = enabled),
       onExit: (_) => setState(() => _hover = false),
@@ -379,20 +412,14 @@ class _KeyIcon extends StatelessWidget {
 
 /// Tecla de tom: o sinal desenhado no centro e o número no canto de cima.
 class _ToneGlyph extends StatelessWidget {
-  const _ToneGlyph({
-    required this.mark,
-    required this.number,
-    required this.armed,
-  });
+  const _ToneGlyph({required this.mark, required this.number});
 
   final String mark;
   final String number;
-  final bool armed;
 
   @override
   Widget build(BuildContext context) {
     final colors = _KeyColors.of(context);
-    final scheme = Theme.of(context).colorScheme;
     // Ocupa a tecla inteira: o número fica no canto da tecla, e não no canto
     // do sinal. O sinal desce 3 px para deixar a faixa de cima ao número;
     // mesmo crescido no hover (1,2×), não encosta nele.
@@ -424,9 +451,8 @@ class _ToneGlyph extends StatelessWidget {
                 height: 1,
                 fontWeight: FontWeight.w600,
                 fontFeatures: const [FontFeature.tabularFigures()],
-                color: armed
-                    ? scheme.surface.withValues(alpha: 0.75)
-                    : scheme.onSurfaceVariant,
+                // Acompanha a tecla (normal, armada, desativada), mais fraco.
+                color: colors.color.withValues(alpha: colors.color.a * 0.75),
               ),
             ),
           ),
@@ -457,6 +483,18 @@ const Map<String, List<List<Offset>>> _strokes = {
   'ˇ': [
     [Offset(6, 9), Offset(12, 16), Offset(18, 9)],
   ],
+  // Til: onda em segmentos curtos (as pontas redondas alisam).
+  '˜': [
+    [
+      Offset(5, 13.5),
+      Offset(6.5, 11),
+      Offset(9, 10),
+      Offset(12, 12),
+      Offset(15, 14),
+      Offset(17.5, 13),
+      Offset(19, 10.5),
+    ],
+  ],
 };
 
 class _SignPainter extends CustomPainter {
@@ -485,7 +523,8 @@ class _SignPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_SignPainter old) => old.mark != mark || old.color != color;
+  bool shouldRepaint(_SignPainter old) =>
+      old.mark != mark || old.color != color;
 }
 
 class _LetterKey extends StatelessWidget {
@@ -559,11 +598,13 @@ class _ZoomKey extends StatelessWidget {
     required this.fontSize,
     required this.tooltip,
     required this.onTap,
+    this.height = _keyHeight,
   });
 
   final String label;
   final double fontSize;
   final String tooltip;
+  final double height;
 
   /// `null` no limite da escala.
   final VoidCallback? onTap;
@@ -581,7 +622,7 @@ class _ZoomKey extends StatelessWidget {
           onTap: onTap,
           child: SizedBox(
             width: 40,
-            height: _keyHeight,
+            height: height,
             child: Center(
               child: Text(
                 label,
@@ -595,6 +636,71 @@ class _ZoomKey extends StatelessWidget {
               ),
             ),
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Fonte do texto que o usuário está escrevendo: ‹ nome ›. Troca com as setas,
+/// sem menu (a janela é pequena demais para uma lista aberta).
+class _FontRow extends StatelessWidget {
+  const _FontRow({required this.font});
+
+  final FontController font;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return SizedBox(
+      width: _rowWidth,
+      height: _fontRowHeight,
+      child: ListenableBuilder(
+        listenable: font,
+        builder: (context, _) => Row(
+          children: [
+            Text(
+              'Fonte do texto',
+              style: TextStyle(fontSize: 12, color: scheme.onSurfaceVariant),
+            ),
+            const Spacer(),
+            _ZoomKey(
+              key: const Key('font-prev'),
+              label: '‹',
+              fontSize: 18,
+              tooltip: 'Fonte anterior',
+              height: _fontRowHeight,
+              onTap: () => font.step(-1),
+            ),
+            Tooltip(
+              message: font.value.legacy
+                  ? 'Fonte de 2001: o teclado troca os códigos para ela '
+                        'desenhar certo. Não tem o tom 9 nem o til.'
+                  : 'Escolha a fonte que você usa no texto',
+              waitDuration: const Duration(milliseconds: 600),
+              child: SizedBox(
+                width: 136,
+                child: Text(
+                  font.value.name,
+                  key: const Key('font-name'),
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                    color: scheme.onSurface,
+                  ),
+                ),
+              ),
+            ),
+            _ZoomKey(
+              key: const Key('font-next'),
+              label: '›',
+              fontSize: 18,
+              tooltip: 'Próxima fonte',
+              height: _fontRowHeight,
+              onTap: () => font.step(1),
+            ),
+          ],
         ),
       ),
     );
