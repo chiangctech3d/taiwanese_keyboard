@@ -87,3 +87,32 @@ Sem essas variáveis, o workflow continua gerando o `.zip` sem assinatura.
    app usa `runFullTrust` (simula digitação), explique na nota para os
    certificadores que ele digita os caracteres clicados no programa em
    uso, a pedido do usuário.
+
+## Fontes
+
+O teclado digita Unicode; quem encaixa o tom 8 (U+030D) e o ponto do o͘
+(U+0358) na letra é a fonte do documento. A lista "Fonte do texto"
+(`lib/data/poj_fonts.dart`) só tem fontes conferidas na tela.
+
+Como foi conferido (2026-12-29, Windows 11): das ~215 famílias instaladas, 22
+têm todos os sinais no `cmap`. Cada uma foi desenhada com as letras de tom 8,
+os tons do o͘ e palavras com o ponto ao lado de outra letra (`ho͘ kó͘k tō͘h
+O͘h o͘l bo̍͘k`), e olhada uma a uma.
+
+| Resultado | Fontes |
+|---|---|
+| Tudo certo | Calibri, Cambria, Consolas, Segoe UI (Windows); Noto Sans, Noto Serif, DejaVu Sans, DejaVu Serif, Linux Libertine G, Linux Biolinum G |
+| Tom 8 certo, ponto some atrás da letra seguinte | Arial, Times New Roman, Tahoma, Microsoft Sans Serif, Liberation Sans |
+| Ponto no lugar errado (em cima do o) | Segoe UI Variable |
+| Ponto solto, longe da letra | DejaVu Sans Mono |
+| Tom 8 ao lado da letra | Courier New, Liberation Mono, Liberation Serif |
+| Sem os sinais | as outras ~190 (Verdana, Georgia, Trebuchet MS…) |
+
+No Calibri o ponto encosta na haste de k, h e l, mas continua visível.
+
+Limite do teste: o desenho foi feito pelo Flutter (HarfBuzz), não pelo Word.
+Os dois leem as mesmas tabelas da fonte, mas o Word não foi conferido.
+
+**Taiwanese Serif / Fixed** (2001) não são Unicode: redesenham códigos do
+Windows-1252. A tabela `_legacyCodes` foi gerada do `cmap` de `tws.ttf`.
+
