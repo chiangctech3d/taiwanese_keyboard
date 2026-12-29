@@ -92,7 +92,7 @@ Sem essas variáveis, o workflow continua gerando o `.zip` sem assinatura.
 
 O teclado digita Unicode; quem encaixa o tom 8 (U+030D) e o ponto do o͘
 (U+0358) na letra é a fonte do documento. A lista "Fonte do texto"
-(`lib/data/poj_fonts.dart`) só tem fontes aprovadas nos dois testes abaixo.
+(`lib/data/poj_fonts.dart`) só tem fontes aprovadas nos três testes abaixo.
 Regra do autor: **nenhum caractere pode encostar no ponto do o͘**; ficar
 perto ("quase") pode.
 
@@ -116,7 +116,7 @@ a letra encosta no ponto. "Quase" = encosta depois de engordar a tinta 3 px
 | Cambria | 0 | 0 | sim |
 | Segoe UI | 0 | 0 | sim |
 | Noto Sans | 0 | 0 | sim |
-| Linux Biolinum G | 0 | 0 | sim |
+| Linux Biolinum G | 0 | 0 | não (teste 3) |
 | Calibri | 0 | 29 | sim |
 | Consolas | 0 | 41 | sim |
 | DejaVu Sans | 14 | 14 | não |
@@ -127,6 +127,12 @@ a letra encosta no ponto. "Quase" = encosta depois de engordar a tinta 3 px
 | Arial | 294 | 7 | não |
 
 Tahoma, Microsoft Sans Serif e Liberation Sans se comportam como Arial.
+
+**3. Sinais no lugar (pixels).** Cada letra com cada sinal, a 200 px: o sinal
+tem de ficar solto da letra e centrado nela. Reprovada: Linux Biolinum G, em
+que o traço e o til de m/n saem para a direita ou atravessam a letra (m̄, m̃, M̄,
+M̃, N̄) e o tom 8 gruda em A̍ e I̍. As outras da lista passam; na
+Taiwanese Serif só o acento do Ó͘ fica um pouco à direita (desenho da fonte).
 
 Limite dos testes: o desenho foi feito pelo Flutter (HarfBuzz), não pelo Word.
 Os dois leem as mesmas tabelas da fonte, mas o Word não foi conferido.

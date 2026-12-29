@@ -505,16 +505,22 @@ const Map<String, List<List<Offset>>> _strokes = {
   'ˇ': [
     [Offset(6, 9), Offset(12, 16), Offset(18, 9)],
   ],
-  // Til: onda em segmentos curtos (as pontas redondas alisam).
+  // Til: uma volta de seno; os segmentos curtos somem no traço grosso.
   '˜': [
     [
-      Offset(5, 13.5),
-      Offset(6.5, 11),
-      Offset(9, 10),
-      Offset(12, 12),
-      Offset(15, 14),
-      Offset(17.5, 13),
-      Offset(19, 10.5),
+      Offset(5.0, 12.0),
+      Offset(6.2, 10.9),
+      Offset(7.3, 10.1),
+      Offset(8.5, 9.8),
+      Offset(9.7, 10.1),
+      Offset(10.8, 10.9),
+      Offset(12.0, 12.0),
+      Offset(13.2, 13.1),
+      Offset(14.3, 13.9),
+      Offset(15.5, 14.2),
+      Offset(16.7, 13.9),
+      Offset(17.8, 13.1),
+      Offset(19.0, 12.0),
     ],
   ],
 };
