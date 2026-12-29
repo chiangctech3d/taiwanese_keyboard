@@ -6,7 +6,7 @@ class PojFont {
 
   final String name;
 
-  /// Fonte antiga (Taiwanese Serif/Fixed, 2001): não é Unicode. Desenha o POJ
+  /// Fonte antiga (Taiwanese Serif, 2001): não é Unicode. Desenha o POJ
   /// em cima de códigos do Windows-1252 (ex.: `ã` aparece como a̍) e não tem o
   /// tom 9 nem o til.
   final bool legacy;
@@ -18,27 +18,20 @@ class PojFont {
 /// A primeira é a padrão. Nas fontes Unicode o que se digita é igual; a lista
 /// serve para o usuário saber quais mostram certo o tom 8 e o ponto do o͘.
 ///
-/// Só entram fontes conferidas na tela (docs/DESENVOLVIMENTO.md, "Fontes"):
-/// as 4 primeiras vêm no Windows; as 6 seguintes são livres e precisam estar
-/// instaladas. Arial, Times New Roman e Tahoma ficaram de fora: o ponto do o͘
-/// some atrás da letra seguinte.
+/// Só entram fontes em que nenhuma letra toca nem quase toca o ponto do o͘,
+/// medido por pixels (docs/DESENVOLVIMENTO.md, "Fontes"). Cambria e Segoe UI
+/// vêm no Windows; Noto Sans e Linux Biolinum G são livres e precisam estar
+/// instaladas. Calibri, Arial e Times New Roman ficaram de fora.
 const List<PojFont> pojFonts = [
-  PojFont('Calibri'),
   PojFont('Cambria'),
-  PojFont('Consolas'),
   PojFont('Segoe UI'),
   PojFont('Noto Sans'),
-  PojFont('Noto Serif'),
-  PojFont('DejaVu Sans'),
-  PojFont('DejaVu Serif'),
-  PojFont('Linux Libertine G'),
   PojFont('Linux Biolinum G'),
   PojFont('Taiwanese Serif', legacy: true),
-  PojFont('Taiwanese Fixed', legacy: true),
 ];
 
 /// POJ em Unicode -> código que desenha o mesmo glifo nas fontes antigas.
-/// Gerado do cmap de tws.ttf (twf.ttf é igual). O que não está aqui (á, ā, ḿ,
+/// Gerado do cmap de tws.ttf. O que não está aqui (á, ā, ḿ,
 /// ⁿ…) a fonte já aceita em Unicode.
 const Map<String, String> _legacyCodes = {
   'a\u030D': '\u00E3', // a̍ = alinevert (ã)

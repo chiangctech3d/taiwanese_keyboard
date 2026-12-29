@@ -86,8 +86,9 @@ void main() {
     expect(typer.typed, ['o̍͘']);
   });
 
-  testWidgets('nasal fica desativado enquanto há acento escolhido',
-      (tester) async {
+  testWidgets('nasal fica desativado enquanto há acento escolhido', (
+    tester,
+  ) async {
     await pumpGrid(tester);
     await tap(tester, 'tone-0');
     await tap(tester, 'nasal');
@@ -101,8 +102,12 @@ void main() {
   testWidgets('tooltip da letra diz o tom e o código', (tester) async {
     await pumpGrid(tester);
     await tap(tester, 'tone-2');
-    final tip = tester.widget<Tooltip>(find.descendant(
-        of: find.byKey(const Key('letter-0')), matching: find.byType(Tooltip)));
+    final tip = tester.widget<Tooltip>(
+      find.descendant(
+        of: find.byKey(const Key('letter-0')),
+        matching: find.byType(Tooltip),
+      ),
+    );
     expect(tip.message, 'â · tom 5 · U+00E2');
   });
 
@@ -215,9 +220,9 @@ void main() {
     }
 
     testWidgets('lista troca a fonte, salva e volta às teclas', (tester) async {
-      final font = await fontAt('Calibri');
+      final font = await fontAt('Cambria');
       await pumpGrid(tester, font: font);
-      expect(find.text('Calibri'), findsOneWidget);
+      expect(find.text('Cambria'), findsOneWidget);
       await tap(tester, 'font-button');
       // A lista ocupa o lugar das teclas.
       expect(find.byKey(const Key('letter-0')), findsNothing);
@@ -241,10 +246,10 @@ void main() {
     });
 
     testWidgets('fonte antiga desativa o tom 9 e o til', (tester) async {
-      final font = await fontAt('Calibri');
+      final font = await fontAt('Cambria');
       await pumpGrid(tester, font: font);
       await tap(tester, 'tone-5');
-      await font.select(pojFonts.last); // Taiwanese Fixed
+      await font.select(pojFonts.last); // Taiwanese Serif
       await tester.pump();
       // O tom 9 estava armado: solta, e não arma de novo.
       await tap(tester, 'tone-5');

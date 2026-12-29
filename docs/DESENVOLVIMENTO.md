@@ -92,27 +92,46 @@ Sem essas variáveis, o workflow continua gerando o `.zip` sem assinatura.
 
 O teclado digita Unicode; quem encaixa o tom 8 (U+030D) e o ponto do o͘
 (U+0358) na letra é a fonte do documento. A lista "Fonte do texto"
-(`lib/data/poj_fonts.dart`) só tem fontes conferidas na tela.
+(`lib/data/poj_fonts.dart`) só tem fontes aprovadas nos dois testes abaixo.
+Regra do autor: **nenhum caractere pode sobrepor o ponto do o͘**.
 
-Como foi conferido (2026-12-29, Windows 11): das ~215 famílias instaladas, 22
-têm todos os sinais no `cmap`. Cada uma foi desenhada com as letras de tom 8,
-os tons do o͘ e palavras com o ponto ao lado de outra letra (`ho͘ kó͘k tō͘h
-O͘h o͘l bo̍͘k`), e olhada uma a uma.
+Conferido em 2026-12-29, Windows 11.
 
-| Resultado | Fontes |
-|---|---|
-| Tudo certo | Calibri, Cambria, Consolas, Segoe UI (Windows); Noto Sans, Noto Serif, DejaVu Sans, DejaVu Serif, Linux Libertine G, Linux Biolinum G |
-| Tom 8 certo, ponto some atrás da letra seguinte | Arial, Times New Roman, Tahoma, Microsoft Sans Serif, Liberation Sans |
-| Ponto no lugar errado (em cima do o) | Segoe UI Variable |
-| Ponto solto, longe da letra | DejaVu Sans Mono |
-| Tom 8 ao lado da letra | Courier New, Liberation Mono, Liberation Serif |
-| Sem os sinais | as outras ~190 (Verdana, Georgia, Trebuchet MS…) |
+**1. Glifos e posição (olho).** Das ~215 famílias instaladas, 22 têm todos os
+sinais no `cmap`. Cada uma foi desenhada com as letras de tom 8 e os tons do
+o͘ e olhada uma a uma. Reprovadas aqui: Courier New, Liberation Mono e
+Liberation Serif (tom 8 ao lado da letra); Segoe UI Variable (ponto em cima do
+o); DejaVu Sans Mono (ponto solto, longe); as outras ~190 não têm os sinais
+(Verdana, Georgia, Trebuchet MS…).
 
-No Calibri o ponto encosta na haste de k, h e l, mas continua visível.
+**2. Ponto x letra seguinte (pixels).** Para cada fonte, o o͘ em todos os tons
+(minúsculo e maiúsculo) seguido de cada letra a–z, A–Z e ⁿ: 560 pares, a
+160 px. Conta-se as "ilhas" de tinta: se `o͘X` tem menos ilhas que `o͘` + `X`,
+a letra encosta no ponto. "Quase" = encosta depois de engordar a tinta 3 px
+(folga menor que ~4% do tamanho da letra; em texto de 11 pt parece colado).
 
-Limite do teste: o desenho foi feito pelo Flutter (HarfBuzz), não pelo Word.
+| Fonte | Encosta | Quase | Na lista |
+|---|---:|---:|:---:|
+| Cambria | 0 | 0 | sim |
+| Segoe UI | 0 | 0 | sim |
+| Noto Sans | 0 | 0 | sim |
+| Linux Biolinum G | 0 | 0 | sim |
+| Calibri | 0 | 29 | não |
+| Consolas | 0 | 41 | não |
+| DejaVu Sans | 14 | 14 | não |
+| DejaVu Serif | 21 | 70 | não |
+| Noto Serif | 28 | 7 | não |
+| Linux Libertine G | 165 | 93 | não |
+| Times New Roman | 280 | 14 | não |
+| Arial | 294 | 7 | não |
+
+Tahoma, Microsoft Sans Serif e Liberation Sans se comportam como Arial.
+
+Limite dos testes: o desenho foi feito pelo Flutter (HarfBuzz), não pelo Word.
 Os dois leem as mesmas tabelas da fonte, mas o Word não foi conferido.
 
-**Taiwanese Serif / Fixed** (2001) não são Unicode: redesenham códigos do
-Windows-1252. A tabela `_legacyCodes` foi gerada do `cmap` de `tws.ttf`.
-
+**Taiwanese Serif** (2001) não é Unicode: redesenha códigos do Windows-1252.
+A tabela `_legacyCodes` foi gerada do `cmap` de `tws.ttf`. Está na lista a
+pedido do autor: nela o ponto faz parte do glifo e nenhuma letra encosta (0 de
+480 pares), mas 168 ficam "quase". A Taiwanese Fixed (`twf.ttf`, mesma tabela)
+ficou de fora: 17 pares de maiúsculas encostam.
