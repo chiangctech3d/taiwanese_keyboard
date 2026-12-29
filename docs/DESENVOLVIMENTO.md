@@ -93,7 +93,8 @@ Sem essas variáveis, o workflow continua gerando o `.zip` sem assinatura.
 O teclado digita Unicode; quem encaixa o tom 8 (U+030D) e o ponto do o͘
 (U+0358) na letra é a fonte do documento. A lista "Fonte do texto"
 (`lib/data/poj_fonts.dart`) só tem fontes aprovadas nos dois testes abaixo.
-Regra do autor: **nenhum caractere pode sobrepor o ponto do o͘**.
+Regra do autor: **nenhum caractere pode encostar no ponto do o͘**; ficar
+perto ("quase") pode.
 
 Conferido em 2026-12-29, Windows 11.
 
@@ -116,8 +117,8 @@ a letra encosta no ponto. "Quase" = encosta depois de engordar a tinta 3 px
 | Segoe UI | 0 | 0 | sim |
 | Noto Sans | 0 | 0 | sim |
 | Linux Biolinum G | 0 | 0 | sim |
-| Calibri | 0 | 29 | não |
-| Consolas | 0 | 41 | não |
+| Calibri | 0 | 29 | sim |
+| Consolas | 0 | 41 | sim |
 | DejaVu Sans | 14 | 14 | não |
 | DejaVu Serif | 21 | 70 | não |
 | Noto Serif | 28 | 7 | não |
@@ -131,7 +132,6 @@ Limite dos testes: o desenho foi feito pelo Flutter (HarfBuzz), não pelo Word.
 Os dois leem as mesmas tabelas da fonte, mas o Word não foi conferido.
 
 **Taiwanese Serif** (2001) não é Unicode: redesenha códigos do Windows-1252.
-A tabela `_legacyCodes` foi gerada do `cmap` de `tws.ttf`. Está na lista a
-pedido do autor: nela o ponto faz parte do glifo e nenhuma letra encosta (0 de
-480 pares), mas 168 ficam "quase". A Taiwanese Fixed (`twf.ttf`, mesma tabela)
+A tabela `_legacyCodes` foi gerada do `cmap` de `tws.ttf`. Nela o ponto faz
+parte do glifo e nenhuma letra encosta (0 de 480 pares; 168 "quase"). A Taiwanese Fixed (`twf.ttf`, mesma tabela)
 ficou de fora: 17 pares de maiúsculas encostam.

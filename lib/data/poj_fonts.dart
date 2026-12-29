@@ -18,12 +18,14 @@ class PojFont {
 /// A primeira é a padrão. Nas fontes Unicode o que se digita é igual; a lista
 /// serve para o usuário saber quais mostram certo o tom 8 e o ponto do o͘.
 ///
-/// Só entram fontes em que nenhuma letra toca nem quase toca o ponto do o͘,
-/// medido por pixels (docs/DESENVOLVIMENTO.md, "Fontes"). Cambria e Segoe UI
-/// vêm no Windows; Noto Sans e Linux Biolinum G são livres e precisam estar
-/// instaladas. Calibri, Arial e Times New Roman ficaram de fora.
+/// Só entram fontes em que nenhuma letra encosta no ponto do o͘, medido por
+/// pixels (docs/DESENVOLVIMENTO.md, "Fontes"). As 4 primeiras vêm no Windows;
+/// Noto Sans e Linux Biolinum G são livres e precisam estar instaladas.
+/// Arial e Times New Roman ficaram de fora.
 const List<PojFont> pojFonts = [
+  PojFont('Calibri'),
   PojFont('Cambria'),
+  PojFont('Consolas'),
   PojFont('Segoe UI'),
   PojFont('Noto Sans'),
   PojFont('Linux Biolinum G'),

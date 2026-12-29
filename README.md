@@ -59,9 +59,9 @@ for. Não precisa copiar e colar, e o cursor continua no seu texto.
 - Ao abrir, o app avisa se há versão nova.
 - **ⁿ** (nasal) nunca leva acento.
 - **~ (til):** a última tecla da linha de acentos. Não é tom do POJ; serve para ã, õ, ñ.
-- **Fonte do texto:** no topo do teclado, clique no campo e escolha a fonte que você usa no documento. A lista só tem fontes em que o tom 8 fica em cima da letra e nenhuma letra encosta no ponto do o͘: **Cambria e Segoe UI** (já vêm no Windows) e **Noto Sans e Linux Biolinum G** (gratuitas, precisam estar instaladas). A escolha fica salva.
+- **Fonte do texto:** no topo do teclado, clique no campo e escolha a fonte que você usa no documento. A lista só tem fontes em que o tom 8 fica em cima da letra e nenhuma letra encosta no ponto do o͘: **Calibri, Cambria, Consolas e Segoe UI** (já vêm no Windows) e **Noto Sans e Linux Biolinum G** (gratuitas, precisam estar instaladas). A escolha fica salva.
 - **Taiwanese Serif** (fonte antiga, de 2001): escolhida na lista, o teclado digita os códigos próprios dela, então o texto só aparece certo nessa fonte. Ela não tem o tom 9 nem o til.
-- **Outras fontes:** em Calibri e Consolas o ponto do o͘ fica colado na letra seguinte; em Arial, Times New Roman e Tahoma ele some atrás dela. Verdana, Georgia e Courier New não mostram os sinais. Prefira uma fonte da lista.
+- **Outras fontes:** em Arial, Times New Roman e Tahoma o ponto do o͘ some atrás da letra seguinte. Verdana, Georgia e Courier New não mostram os sinais. Prefira uma fonte da lista.
 
 ## Instalar
 
