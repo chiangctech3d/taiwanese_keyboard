@@ -16,15 +16,23 @@ class PojFont {
 }
 
 /// A primeira é a padrão. Nas fontes Unicode o que se digita é igual; a lista
-/// serve para o usuário saber quais mostram o tom 8 e o o͘.
+/// serve para o usuário saber quais mostram certo o tom 8 e o ponto do o͘.
+///
+/// Só entram fontes conferidas na tela (docs/DESENVOLVIMENTO.md, "Fontes"):
+/// as 4 primeiras vêm no Windows; as 6 seguintes são livres e precisam estar
+/// instaladas. Arial, Times New Roman e Tahoma ficaram de fora: o ponto do o͘
+/// some atrás da letra seguinte.
 const List<PojFont> pojFonts = [
   PojFont('Calibri'),
   PojFont('Cambria'),
   PojFont('Consolas'),
-  PojFont('Times New Roman'),
-  PojFont('Arial'),
   PojFont('Segoe UI'),
-  PojFont('Tahoma'),
+  PojFont('Noto Sans'),
+  PojFont('Noto Serif'),
+  PojFont('DejaVu Sans'),
+  PojFont('DejaVu Serif'),
+  PojFont('Linux Libertine G'),
+  PojFont('Linux Biolinum G'),
   PojFont('Taiwanese Serif', legacy: true),
   PojFont('Taiwanese Fixed', legacy: true),
 ];

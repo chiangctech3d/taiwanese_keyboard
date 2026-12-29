@@ -20,9 +20,8 @@ class FontController extends ValueNotifier<PojFont> {
     );
   }
 
-  /// Anda [by] posições na lista, dando a volta nas pontas.
-  Future<void> step(int by) async {
-    value = pojFonts[(pojFonts.indexOf(value) + by) % pojFonts.length];
-    await _prefs.setString(_prefsKey, value.name);
+  Future<void> select(PojFont font) async {
+    value = font;
+    await _prefs.setString(_prefsKey, font.name);
   }
 }

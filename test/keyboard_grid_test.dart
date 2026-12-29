@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:teclado_taiwanes/data/poj_fonts.dart';
 import 'package:teclado_taiwanes/ui/font_choice.dart';
 import 'package:teclado_taiwanes/ui/keyboard_grid.dart';
 
@@ -213,15 +214,20 @@ void main() {
       return FontController.load();
     }
 
-    testWidgets('setas trocam a fonte e a escolha fica salva', (tester) async {
+    testWidgets('lista troca a fonte, salva e volta às teclas', (tester) async {
       final font = await fontAt('Calibri');
       await pumpGrid(tester, font: font);
       expect(find.text('Calibri'), findsOneWidget);
-      await tap(tester, 'font-prev');
-      expect(find.text('Taiwanese Fixed'), findsOneWidget);
-      expect((await FontController.load()).value.name, 'Taiwanese Fixed');
-      await tap(tester, 'font-next');
-      expect(find.text('Calibri'), findsOneWidget);
+      await tap(tester, 'font-button');
+      // A lista ocupa o lugar das teclas.
+      expect(find.byKey(const Key('letter-0')), findsNothing);
+      for (final f in pojFonts) {
+        expect(find.byKey(Key('font-${f.name}')), findsOneWidget);
+      }
+      await tap(tester, 'font-Noto Sans');
+      expect(find.byKey(const Key('letter-0')), findsOneWidget);
+      expect(find.text('Noto Sans'), findsOneWidget);
+      expect((await FontController.load()).value.name, 'Noto Sans');
     });
 
     testWidgets('fonte antiga digita o código dela', (tester) async {
@@ -238,7 +244,7 @@ void main() {
       final font = await fontAt('Calibri');
       await pumpGrid(tester, font: font);
       await tap(tester, 'tone-5');
-      await font.step(-1); // Taiwanese Fixed
+      await font.select(pojFonts.last); // Taiwanese Fixed
       await tester.pump();
       // O tom 9 estava armado: solta, e não arma de novo.
       await tap(tester, 'tone-5');

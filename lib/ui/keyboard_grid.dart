@@ -59,6 +59,9 @@ class _KeyboardGridState extends State<KeyboardGrid> {
   Timer? _poll;
   Timer? _repeat;
 
+  /// Lista de fontes aberta no lugar das teclas.
+  bool _fontListOpen = false;
+
   @override
   void initState() {
     super.initState();
@@ -156,102 +159,116 @@ class _KeyboardGridState extends State<KeyboardGrid> {
           mainAxisSize: MainAxisSize.min,
           children: [
             if (widget.font case final font?) ...[
-              _FontRow(font: font),
+              _FontRow(
+                font: font,
+                open: _fontListOpen,
+                onTap: () => setState(() => _fontListOpen = !_fontListOpen),
+              ),
               const SizedBox(height: _gap),
             ],
-            _row([
-              for (var c = 0; c < toneMarks.length; c++)
-                _Key(
-                  key: Key('tone-$c'),
-                  width: _keyWidth,
-                  tooltip: _toneEnabled(c)
-                      ? _toneName(c)
-                            .replaceRange(0, 1, _toneName(c)[0].toUpperCase())
-                      : 'A fonte ${_font.name} não tem o ${_toneName(c)}',
-                  armed: _tone == c,
-                  onTap: _toneEnabled(c) ? () => _onToneTap(c) : null,
-                  child: _ToneGlyph(
-                    mark: toneMarks[c],
-                    // O til não é tom: sem número.
-                    number: c == toneMarks.length - 1 ? '' : _toneNumber(c),
-                  ),
-                ),
-            ]),
-            const SizedBox(height: _gap),
-            _row([
-              for (var r = 0; r < baseLetters.length; r++)
-                _LetterKey(
-                  key: Key('letter-$r'),
-                  text: _letterKey(r).of(upperCase: _upper),
-                  hint: _tone == null ? null : _toneName(_tone!),
-                  onTap: () => _send(_letterKey(r)),
-                ),
-              _LetterKey(
-                key: const Key('nasal'),
-                text: nasal.of(upperCase: _upper),
-                hint: _tone == null ? 'nasalização' : 'não recebe acento',
-                // Desativado enquanto há acento escolhido.
-                onTap: _tone == null ? () => _send(nasal) : null,
-              ),
-            ]),
-            const SizedBox(height: _gap),
-            SizedBox(
-              width: _rowWidth,
-              child: Row(
-                children: [
+            if (widget.font case final font? when _fontListOpen)
+              _FontList(
+                font: font,
+                onPick: (f) {
+                  font.select(f);
+                  setState(() => _fontListOpen = false);
+                },
+              )
+            else ...[
+              _row([
+                for (var c = 0; c < toneMarks.length; c++)
                   _Key(
-                    key: const Key('shift'),
-                    width: _wideKeyWidth,
-                    tooltip: switch (_shift) {
-                      ShiftState.off => 'Maiúscula',
-                      ShiftState.armed => 'Maiúscula (duplo toque trava)',
-                      ShiftState.locked => 'Maiúscula travada',
-                    },
-                    armed: _shift != ShiftState.off,
-                    locked: _shift == ShiftState.locked,
-                    onTap: _onShiftTap,
-                    child: const _KeyIcon(Icons.arrow_upward),
+                    key: Key('tone-$c'),
+                    width: _keyWidth,
+                    tooltip: _toneEnabled(c)
+                        ? _toneName(c)
+                              .replaceRange(0, 1, _toneName(c)[0].toUpperCase())
+                        : 'A fonte ${_font.name} não tem o ${_toneName(c)}',
+                    armed: _tone == c,
+                    onTap: _toneEnabled(c) ? () => _onToneTap(c) : null,
+                    child: _ToneGlyph(
+                      mark: toneMarks[c],
+                      // O til não é tom: sem número.
+                      number: c == toneMarks.length - 1 ? '' : _toneNumber(c),
+                    ),
                   ),
-                  const Spacer(),
-                  if (widget.zoom case final zoom?)
-                    ListenableBuilder(
-                      listenable: zoom,
-                      builder: (context, _) => Row(
-                        children: [
-                          _ZoomKey(
-                            key: const Key('zoom-out'),
-                            label: 'A−',
-                            fontSize: 13,
-                            tooltip: 'Diminuir',
-                            onTap: zoom.canZoomOut ? zoom.zoomOut : null,
-                          ),
-                          _ZoomKey(
-                            key: const Key('zoom-in'),
-                            label: 'A+',
-                            fontSize: 17,
-                            tooltip: 'Aumentar',
-                            onTap: zoom.canZoomIn ? zoom.zoomIn : null,
-                          ),
-                        ],
+              ]),
+              const SizedBox(height: _gap),
+              _row([
+                for (var r = 0; r < baseLetters.length; r++)
+                  _LetterKey(
+                    key: Key('letter-$r'),
+                    text: _letterKey(r).of(upperCase: _upper),
+                    hint: _tone == null ? null : _toneName(_tone!),
+                    onTap: () => _send(_letterKey(r)),
+                  ),
+                _LetterKey(
+                  key: const Key('nasal'),
+                  text: nasal.of(upperCase: _upper),
+                  hint: _tone == null ? 'nasalização' : 'não recebe acento',
+                  // Desativado enquanto há acento escolhido.
+                  onTap: _tone == null ? () => _send(nasal) : null,
+                ),
+              ]),
+              const SizedBox(height: _gap),
+              SizedBox(
+                width: _rowWidth,
+                child: Row(
+                  children: [
+                    _Key(
+                      key: const Key('shift'),
+                      width: _wideKeyWidth,
+                      tooltip: switch (_shift) {
+                        ShiftState.off => 'Maiúscula',
+                        ShiftState.armed => 'Maiúscula (duplo toque trava)',
+                        ShiftState.locked => 'Maiúscula travada',
+                      },
+                      armed: _shift != ShiftState.off,
+                      locked: _shift == ShiftState.locked,
+                      onTap: _onShiftTap,
+                      child: const _KeyIcon(Icons.arrow_upward),
+                    ),
+                    const Spacer(),
+                    if (widget.zoom case final zoom?)
+                      ListenableBuilder(
+                        listenable: zoom,
+                        builder: (context, _) => Row(
+                          children: [
+                            _ZoomKey(
+                              key: const Key('zoom-out'),
+                              label: 'A−',
+                              fontSize: 13,
+                              tooltip: 'Diminuir',
+                              onTap: zoom.canZoomOut ? zoom.zoomOut : null,
+                            ),
+                            _ZoomKey(
+                              key: const Key('zoom-in'),
+                              label: 'A+',
+                              fontSize: 17,
+                              tooltip: 'Aumentar',
+                              onTap: zoom.canZoomIn ? zoom.zoomIn : null,
+                            ),
+                          ],
+                        ),
+                      ),
+                    const Spacer(),
+                    // ⌫ apertado apaga de novo depois de 400 ms, a cada 80 ms.
+                    Listener(
+                      onPointerDown: (_) => _startRepeat(),
+                      onPointerUp: (_) => _stopRepeat(),
+                      onPointerCancel: (_) => _stopRepeat(),
+                      child: _Key(
+                        key: const Key('backspace'),
+                        width: _wideKeyWidth,
+                        tooltip: 'Apagar',
+                        onTap: _backspace,
+                        child: const _KeyIcon(Icons.backspace_outlined),
                       ),
                     ),
-                  const Spacer(),
-                  // ⌫ apertado apaga de novo depois de 400 ms, a cada 80 ms.
-                  Listener(
-                    onPointerDown: (_) => _startRepeat(),
-                    onPointerUp: (_) => _stopRepeat(),
-                    onPointerCancel: (_) => _stopRepeat(),
-                    child: _Key(
-                      key: const Key('backspace'),
-                      width: _wideKeyWidth,
-                      tooltip: 'Apagar',
-                      onTap: _backspace,
-                      child: const _KeyIcon(Icons.backspace_outlined),
-                    ),
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
+            ],
           ],
         ),
       ),
@@ -277,6 +294,9 @@ const double _padX = 12;
 const double _padY = 8;
 const double _fontRowHeight = 28;
 
+/// Altura das três linhas de teclas, que a lista de fontes ocupa.
+const double _keysHeight = _keyHeight * 3 + _gap * 2;
+
 /// Largura da linha de letras: 9 teclas e os vãos entre elas.
 const double _rowWidth = _keyWidth * 9 + _gap * 8;
 final _radius = BorderRadius.circular(4);
@@ -292,9 +312,11 @@ class _Key extends StatefulWidget {
     this.tooltip,
     this.armed = false,
     this.locked = false,
+    this.height = _keyHeight,
   });
 
   final double width;
+  final double height;
   final Widget child;
 
   /// `null` desativa a tecla: sem hover, sem clique.
@@ -349,7 +371,7 @@ class _KeyState extends State<_Key> {
           hover: _hover && enabled,
           child: Container(
             width: widget.width,
-            height: _keyHeight,
+            height: widget.height,
             decoration: BoxDecoration(
               color: fill,
               border: Border.all(color: border),
@@ -598,13 +620,11 @@ class _ZoomKey extends StatelessWidget {
     required this.fontSize,
     required this.tooltip,
     required this.onTap,
-    this.height = _keyHeight,
   });
 
   final String label;
   final double fontSize;
   final String tooltip;
-  final double height;
 
   /// `null` no limite da escala.
   final VoidCallback? onTap;
@@ -622,7 +642,7 @@ class _ZoomKey extends StatelessWidget {
           onTap: onTap,
           child: SizedBox(
             width: 40,
-            height: height,
+            height: _keyHeight,
             child: Center(
               child: Text(
                 label,
@@ -642,12 +662,34 @@ class _ZoomKey extends StatelessWidget {
   }
 }
 
-/// Fonte do texto que o usuário está escrevendo: ‹ nome ›. Troca com as setas,
-/// sem menu (a janela é pequena demais para uma lista aberta).
+/// Texto na cor da tecla em que está.
+class _KeyText extends StatelessWidget {
+  const _KeyText(this.text, {this.weight});
+
+  final String text;
+  final FontWeight? weight;
+
+  @override
+  Widget build(BuildContext context) => Text(
+    text,
+    maxLines: 1,
+    overflow: TextOverflow.ellipsis,
+    style: TextStyle(
+      fontSize: 12,
+      height: 1,
+      fontWeight: weight,
+      color: _KeyColors.of(context).color,
+    ),
+  );
+}
+
+/// "Fonte do texto" e o campo com a fonte escolhida; o campo abre a lista.
 class _FontRow extends StatelessWidget {
-  const _FontRow({required this.font});
+  const _FontRow({required this.font, required this.open, required this.onTap});
 
   final FontController font;
+  final bool open;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -655,53 +697,81 @@ class _FontRow extends StatelessWidget {
     return SizedBox(
       width: _rowWidth,
       height: _fontRowHeight,
-      child: ListenableBuilder(
-        listenable: font,
-        builder: (context, _) => Row(
-          children: [
-            Text(
-              'Fonte do texto',
-              style: TextStyle(fontSize: 12, color: scheme.onSurfaceVariant),
-            ),
-            const Spacer(),
-            _ZoomKey(
-              key: const Key('font-prev'),
-              label: '‹',
-              fontSize: 18,
-              tooltip: 'Fonte anterior',
+      child: Row(
+        children: [
+          Text(
+            'Fonte do texto',
+            style: TextStyle(fontSize: 12, color: scheme.onSurfaceVariant),
+          ),
+          const Spacer(),
+          ListenableBuilder(
+            listenable: font,
+            builder: (context, _) => _Key(
+              key: const Key('font-button'),
+              width: 176,
               height: _fontRowHeight,
-              onTap: () => font.step(-1),
-            ),
-            Tooltip(
-              message: font.value.legacy
-                  ? 'Fonte de 2001: o teclado troca os códigos para ela '
-                        'desenhar certo. Não tem o tom 9 nem o til.'
-                  : 'Escolha a fonte que você usa no texto',
-              waitDuration: const Duration(milliseconds: 600),
-              child: SizedBox(
-                width: 136,
-                child: Text(
-                  font.value.name,
-                  key: const Key('font-name'),
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
-                    color: scheme.onSurface,
-                  ),
+              tooltip: 'Escolha a fonte que você usa no texto',
+              armed: open,
+              onTap: onTap,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 10),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: _KeyText(font.value.name, weight: FontWeight.w600),
+                    ),
+                    Builder(
+                      builder: (context) => Icon(
+                        open ? Icons.arrow_drop_up : Icons.arrow_drop_down,
+                        size: 18,
+                        color: _KeyColors.of(context).color,
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ),
-            _ZoomKey(
-              key: const Key('font-next'),
-              label: '›',
-              fontSize: 18,
-              tooltip: 'Próxima fonte',
-              height: _fontRowHeight,
-              onTap: () => font.step(1),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Lista de fontes em 3 colunas, no lugar das teclas: cabe inteira na janela e
+/// acompanha o zoom (um menu flutuante não faria nenhum dos dois).
+class _FontList extends StatelessWidget {
+  const _FontList({required this.font, required this.onPick});
+
+  final FontController font;
+  final void Function(PojFont) onPick;
+
+  static const _columns = 3;
+
+  @override
+  Widget build(BuildContext context) {
+    final rows = (pojFonts.length / _columns).ceil();
+    return SizedBox(
+      width: _rowWidth,
+      height: _keysHeight,
+      child: Wrap(
+        spacing: _gap,
+        runSpacing: _gap,
+        children: [
+          for (final f in pojFonts)
+            _Key(
+              key: Key('font-${f.name}'),
+              width: (_rowWidth - _gap * (_columns - 1)) / _columns,
+              height: (_keysHeight - _gap * (rows - 1)) / rows,
+              tooltip: f.legacy
+                  ? 'Fonte de 2001: o teclado troca os códigos para ela '
+                        'desenhar certo. Não tem o tom 9 nem o til.'
+                  : null,
+              armed: f == font.value,
+              onTap: () => onPick(f),
+              child: _KeyText(f.name),
             ),
-          ],
-        ),
+        ],
       ),
     );
   }
